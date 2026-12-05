@@ -2,7 +2,7 @@
 title: "OpenCode を使ってみたら、かなり良かった 🤖"
 description: "OpenCode をローカルと GitHub Actions の両方で試してみました。セットアップ手順や料金感、実際に触って感じた使いやすさを個人メモも兼ねてまとめます。"
 pubDate: "2026-05-05"
-tags: ["AI", "OpenCode", "GitHub Actions", "CLI"]
+tags: ["ai", "opencode", "github actions", "cli"]
 ---
 
 最近、AIコーディングエージェント系のツールをいろいろ触っているのですが、その中で **OpenCode** を試してみました。

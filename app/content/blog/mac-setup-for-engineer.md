@@ -2,7 +2,7 @@
 title: "新しい Mac でエンジニア向けに開発環境セットアップする 💻"
 description: "Mac Mini M1(2020) から Mac Mini M4 に乗り換えた時に行ったセットアップ内容をまとめました。"
 pubDate: "2025-11-25"
-tags: ["mac", "Mackup", "homebrew", "mise"]
+tags: ["mac", "mackup", "homebrew", "mise"]
 ---
 
 ## はじめに

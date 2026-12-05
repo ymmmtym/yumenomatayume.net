@@ -2,6 +2,7 @@
 title: "Mac に Elasticsearch と Kibana をインストールする 🔍"
 description: "Mac に Elasticsearch と Kibana を公式バイナリからインストールし、起動して動作を確認するまでの手順をまとめました。"
 pubDate: "2021-08-29"
+updatedDate: "2026-12-05"
 tags: ["elasticsearch","kibana","mac"]
 heroImage: "https://res.cloudinary.com/yumenomatayume/image/upload/f_auto,q_auto/v1/yumenomatayume.net/elasticsearch-kibana-setup?_a=BAMAMiFE0"
 ---
@@ -12,6 +13,27 @@ Elasticsearch と Kibana を Mac にインストールします。
 
 公式サイトからバイナリをインストールして、無事に動作するところまでを実施します。
 
+
+> **注意**
+> この記事は 2021 年時点の手順です。Elasticsearch / Kibana の現行バージョンではインストール方法や設定が変わっている可能性があります。手順をなぞる前に、公式サイトの最新情報を確認してください。
+
+## 対象読者
+
+- Mac に Elasticsearch と Kibana を入れて動作を確認したい人
+- 公式バイナリを使って、最小構成で試したい人
+
+## この記事で分かること
+
+- Elasticsearch 7.14.0 と Kibana 7.14.0 を Mac にインストールする手順
+- 起動確認と Kibana の Dev Tools へのアクセス方法
+- 現行バージョンで読み替えるときの注意点
+
+## 検証環境
+
+- OS: macOS
+- Elasticsearch: 7.14.0
+- Kibana: 7.14.0
+- 検証・執筆時点: 2021-08-29
 
 ## インストールするバージョン
 
@@ -167,6 +189,13 @@ $ ./bin/kibana --version
 ```
 
 ということで、brew からのインストールではなく、バイナリをダウンロードして実行する方法に切り替えて記事を書きました。
+
+## 関連記事
+
+- [自宅KubernetesクラスターのSecret管理ガイド](/blog/kubernetes-secrets-practices-on-homelab)
+- [大量のデプロイで削除できない Cloudflare Pages プロジェクトを片付けました](/blog/delete-cloudflare-pages-project-with-many-deployments)
+- [Claude Code を無料 LLM で使うために CCR を試した話](/blog/claude-code-router-with-free-llms-personal)
+- [Go Tour で Go 言語の基礎文法を学ぶ](/blog/go-tour)
 
 ## Reference
 

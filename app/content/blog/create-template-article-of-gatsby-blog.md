@@ -83,8 +83,10 @@ var ( // 使用する引数とそれに必要な変数
 	toc         bool
 )
 
-const ( // doctocより目次を作る時に必要な記載内容
-	toc_exist_txt string = `
+```
+
+テンプレート本文は Go の raw string（バッククォート）としてスクリプトに埋め込んでいます。
+
 ## `package.json` にスクリプト実行コマンドを追記
 
 `go build ./bin/create-template-content.go` を実行して、バイナリ実行ファイルをビルドします。

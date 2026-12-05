@@ -2,6 +2,7 @@
 title: "クラウドインフラ採用トレンド2025：Kubernetes、サーバーレス、従来型仮想マシンの現状分析 ☁️"
 description: "2025年のクラウドインフラ市場における主要技術の採用状況と市場シェアを詳細に分析。Kubernetesの圧倒的優位性、サーバーレス技術の成長、従来型仮想マシンの継続的重要性について最新データに基づいて解説します。"
 pubDate: "2025-12-24"
+draft: true
 tags: ["kubernetes", "serverless", "cloud", "infrastructure", "aws", "gcp", "azure"]
 ---
 

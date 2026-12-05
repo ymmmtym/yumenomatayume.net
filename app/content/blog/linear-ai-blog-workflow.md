@@ -2,6 +2,7 @@
 title: "Linear のタスク完了から生成 AI でブログ記事を自動作成する環境構築 🤖"
 description: "Linear と Claude Code を MCP 連携し、タスク完了時に自動でブログ記事を生成する仕組みを紹介します。記事執筆のハードルを大幅に下げる方法です。"
 pubDate: "2026-01-27"
+draft: true
 tags: ["linear","claude","mcp","ai","blog","markdown"]
 ---
 

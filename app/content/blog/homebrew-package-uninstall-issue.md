@@ -2,12 +2,20 @@
 title: "Homebrew でパッケージが消えない時 🍺"
 description: "Homebrewを使っていると、時々パッケージが正常にアンインストールできないことがあります。"
 pubDate: "2025-11-15"
+updatedDate: "2026-12-05"
 tags: ["mac", "homebrew"]
 ---
 
 Homebrewを使っていると、時々パッケージが正常にアンインストールできないことがあります 😅 `brew uninstall`コマンドを実行してもパッケージが削除されず、`brew outdated`を実行すると古いバージョンが依然として表示され続ける、という問題に遭遇しました。
 
 この記事では、その原因と解決策について解説します 💡
+
+## 発生環境
+
+- OS: macOS（Apple Silicon、Homebrew の prefix は `/opt/homebrew`）
+- パッケージ: `onyx`（Cask）
+- 状態: `brew outdated` に `onyx (4.8.5) != 4.9.2` と表示される
+- 確認日: 2025-11-15
 
 ## 問題の状況
 

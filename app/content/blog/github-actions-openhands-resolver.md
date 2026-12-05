@@ -2,7 +2,7 @@
 title: 'GitHub Actions と OpenHands Resolver で AI エンジニアに開発を依頼する環境を構築する 🤖'
 description: 'GitHub Issue をトリガーに、AI が自動でコードを修正しプルリクエストを作成する環境を OpenHands と GitHub Actions を使って構築しました'
 pubDate: '2025-11-29'
-tags: ['GitHub Actions', 'OpenHands', 'AI', 'LLM']
+tags: ['github actions', 'openhands', 'ai', 'llm']
 ---
 
 この記事では、[OpenHands](https://github.com/OpenHands/OpenHands) の `Issue Resolver` という機能を使い、GitHub Actions 経由で AI に開発を自動で依頼する環境を構築した際のセットアップ手順を紹介します。

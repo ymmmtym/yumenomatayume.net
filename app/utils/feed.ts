@@ -37,7 +37,7 @@ export function renderFeed(items: FeedItem[], baseUrl = FEED_BASE_URL): string {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>yumenomatayume</title>
-    <description>SRE / Infrastructure Engineer</description>
+    <description>SRE／インフラエンジニアが、自宅ラボと実務で検証したインフラ・クラウド・開発環境の知見を、手順と結果つきで公開する技術ブログです。</description>
     <link>${baseUrl}</link>
     <atom:link href="${baseUrl}/feed" rel="self" type="application/rss+xml"/>
     <language>ja</language>

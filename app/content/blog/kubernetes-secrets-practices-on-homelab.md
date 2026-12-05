@@ -2,10 +2,30 @@
 title: "自宅KubernetesクラスターのSecret管理ガイド 🔐"
 description: "GitOpsを実践する自宅Kubernetesクラスターで、マニフェストに認証情報を残さずにシークレット管理を行う方法"
 pubDate: "2026-03-21"
+updatedDate: "2026-12-05"
 tags: ["kubernetes", "infisical", "secrets", "gitops", "homelab", "terraform"]
 ---
 
 このガイドでは、GitOpsを実践する自宅Kubernetesクラスターにおいて、マニフェストに認証情報を残さずにシークレット管理を行う方法を説明します。
+
+## 対象読者
+
+- 自宅や小規模な Kubernetes クラスターで GitOps を実践している人
+- マニフェストにパスワードやトークンを残さずに Secret を管理したい人
+- AWS の IRSA に相当する仕組みをオンプレミスで探している人
+
+## この記事で分かること
+
+- Infisical と Kubernetes の ServiceAccount 認証を使った Secret 同期の構成
+- Infisical Operator / External Secrets Operator のセットアップ手順
+- クラスター再構築時にも Secret 管理を継続するためのポイント
+- Sealed Secrets など他の選択肢との比較
+
+## 検証環境
+
+- Kubernetes: 自宅クラスター（Synology NAS 上で稼働）
+- Infisical: Docker Compose（PostgreSQL / Redis を含む）
+- 検証・執筆時点: 2026-03-21
 
 ## 概要
 
@@ -639,6 +659,13 @@ nslookup synology.local
 **デメリット:**
 - Kubernetes ServiceAccount認証非対応
 - 初期トークンが必要（鶏と卵問題）
+
+## 関連記事
+
+- [大量のデプロイで削除できない Cloudflare Pages プロジェクトを片付けました](/blog/delete-cloudflare-pages-project-with-many-deployments)
+- [Claude Code を無料 LLM で使うために CCR を試した話](/blog/claude-code-router-with-free-llms-personal)
+- [Mac に Elasticsearch と Kibana をインストールする](/blog/install-elasticsearch-kibana)
+- [Go Tour で Go 言語の基礎文法を学ぶ](/blog/go-tour)
 
 ## まとめ
 

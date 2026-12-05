@@ -22,6 +22,7 @@ declare module 'hono' {
           updatedDate?: string
           tags?: string[]
         }
+        structuredData?: Record<string, unknown>
       }
     ): Response | Promise<Response>
   }

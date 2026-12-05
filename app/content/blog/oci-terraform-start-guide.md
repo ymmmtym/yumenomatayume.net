@@ -2,7 +2,7 @@
 title: "OCI を開設して Terraform を使えるようにするまで 🚀"
 description: "Oracle Cloud Infrastructure を触り始めるにあたって、アカウント開設から API キーの作成、Terraform で `plan` が通るところまでを試したメモです。"
 pubDate: "2026-05-02"
-tags: ["OCI", "Oracle Cloud Infrastructure", "Terraform", "IaC"]
+tags: ["oci", "oracle cloud infrastructure", "terraform", "iac"]
 ---
 
 Oracle Cloud Infrastructure（OCI）を触ってみようと思って、まずはアカウント開設から Terraform が使える状態になるまでを試してみました。

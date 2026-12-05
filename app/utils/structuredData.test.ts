@@ -1,5 +1,5 @@
-import { expect, test } from 'bun:test'
-import { buildBlogPosting, buildWebSite, toIsoDate } from './structuredData'
+import { describe, expect, test } from 'bun:test'
+import { buildBlogPosting, buildProfilePage, buildWebSite, toIsoDate } from './structuredData'
 
 test('toIsoDate rejects invalid values', () => {
   expect(toIsoDate('2026-11-25')).toBe('2026-11-25T00:00:00.000Z')
@@ -51,5 +51,22 @@ test('buildWebSite advertises the site search endpoint', () => {
   expect(json.potentialAction).toMatchObject({
     '@type': 'SearchAction',
     target: { urlTemplate: 'https://yumenomatayume.net/?q={search_term_string}' },
+  })
+})
+
+describe('buildProfilePage', () => {
+  test('describes the site owner without personal information', () => {
+    const data = buildProfilePage({
+      url: 'https://yumenomatayume.net/about',
+      name: 'yumenomatayume',
+      description: 'SRE',
+    })
+
+    expect(data['@type']).toBe('ProfilePage')
+    expect(data.mainEntity).toMatchObject({
+      '@type': 'Person',
+      name: 'yumenomatayume',
+      jobTitle: 'SRE / Infrastructure Engineer',
+    })
   })
 })

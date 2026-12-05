@@ -7,9 +7,12 @@ interface HeaderProps {
 export default function Header({ pathname }: HeaderProps) {
   const isHome = pathname === '/'
   const isBlog = pathname.startsWith('/blog')
+  const isAbout = pathname === '/about'
+  const isContact = pathname.startsWith('/contact')
+  const isPrivacy = pathname.startsWith('/privacy')
 
   const navLink = (active: boolean) =>
-    `rounded-full px-3 py-1.5 text-sm font-medium no-underline transition-colors ${
+    `inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium no-underline transition-colors ${
       active
         ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
         : 'text-gray-600 hover:text-brand-700 dark:text-gray-300 dark:hover:text-brand-300'
@@ -35,6 +38,15 @@ export default function Header({ pathname }: HeaderProps) {
             </a>
             <a href="/blog" class={navLink(isBlog)} aria-current={isBlog ? 'page' : undefined}>
               Blog
+            </a>
+            <a href="/about" class={navLink(isAbout)} aria-current={isAbout ? 'page' : undefined}>
+              About
+            </a>
+            <a href="/contact" class={`${navLink(isContact)} hidden sm:inline-flex`} aria-current={isContact ? 'page' : undefined}>
+              Contact
+            </a>
+            <a href="/privacy" class={`${navLink(isPrivacy)} hidden sm:inline-flex`} aria-current={isPrivacy ? 'page' : undefined}>
+              Privacy
             </a>
           </nav>
 

@@ -62,4 +62,3 @@ ansible-dk
 
 ただ、ansible-lint は GitHub Actions などでも公開されていますし、ansible role のテストには Molecule という強力なツールがあるので、Mac にインストールしなくてもいいかと思います。
 
-```

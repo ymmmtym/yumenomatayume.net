@@ -1,10 +1,21 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { parse } from 'yaml'
 import { prepareSearchBody } from './searchBody.ts'
 import type { Plugin } from 'vite'
 
 const VIRTUAL_ID = 'virtual:search-bodies'
 const RESOLVED_ID = '\0' + VIRTUAL_ID
+
+function isDraft(source: string): boolean {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(source)
+  if (!match) return false
+  try {
+    return (parse(match[1]) as { draft?: boolean } | null)?.draft === true
+  } catch {
+    return false
+  }
+}
 
 /**
  * Strip each article's frontmatter and HTML at build time so the Worker never
@@ -18,6 +29,7 @@ export function buildSearchBodies(contentDir: string, onRead?: (path: string) =>
     const path = join(contentDir, file)
     onRead?.(path)
     const source = readFileSync(path, 'utf8')
+    if (isDraft(source)) continue
     const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---\s*/, '')
     bodies[match[1]] = prepareSearchBody(body)
   }

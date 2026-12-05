@@ -2,7 +2,7 @@
 title: "Mackup の挙動変更に伴うバックアップ方法の変更 📦"
 description: "Mackupの挙動変更によるバックアップ方法の課題と解決策について"
 pubDate: "2025-11-21"
-tags: ["Mackup", "Backup", "mac"]
+tags: ["mackup", "backup", "mac"]
 ---
 
 Mackupのバージョン0.8.Xから0.9.Xへのアップデートに伴い、バックアップの挙動に予期せぬ変更が発生しました 😱

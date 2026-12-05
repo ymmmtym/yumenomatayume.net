@@ -1,13 +1,27 @@
 import { createRoute } from 'honox/factory'
 import { fetchExternalPosts } from '../components/ExternalPosts'
+import { PostCard, type PostCardData } from '../components/PostCard'
 import { skills } from '../data/skills'
 import { SkillCard } from '../components/SkillCard'
+import { getBlogPosts } from '../utils/blog'
+import { countTags } from '../utils/blogMeta'
+import { FEATURED_SLUGS } from '../data/featuredPosts'
 
 const sectionTitle = 'mb-6 flex items-center gap-2 border-b border-gray-200 pb-3 text-2xl font-bold tracking-tight text-gray-900 dark:border-gray-800 dark:text-gray-50'
 const cardClass = 'block rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900/60 dark:hover:border-brand-500/50'
 
 export default createRoute(async (c) => {
   const { posts: externalPosts, isFallback } = await fetchExternalPosts(10)
+  const posts: PostCardData[] = getBlogPosts()
+    .map(({ slug, module }) => {
+      const { title = '', description = '', pubDate = '', updatedDate, tags = [], heroImage = '', readingTime } = module.frontmatter ?? {}
+      return { slug, title, description, pubDate, updatedDate, tags, heroImage, readingTime }
+    })
+    .sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
+  const tagCounts = countTags(posts)
+  const featuredPosts = FEATURED_SLUGS
+    .map((slug) => posts.find((post) => post.slug === slug))
+    .filter((post): post is PostCardData => post !== undefined)
 
   return c.render(
     <main id="main" class="mx-auto max-w-3xl px-4 py-10">
@@ -22,8 +36,8 @@ export default createRoute(async (c) => {
           SRE / Infrastructure Engineer
         </p>
         <p class="mx-auto mb-8 max-w-xl text-base text-gray-600 dark:text-gray-400">
-          AWS・Kubernetes を中心に、信頼性の高いインフラを設計・構築・運用しています。
-          日々の学びや気付きをこのブログに記録しています。
+          AWS・Kubernetes を中心に、自宅ラボと実務で検証した知見を、
+          手順と結果つきで公開しています。
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3">
           <a
@@ -45,6 +59,23 @@ export default createRoute(async (c) => {
 
       <section class="mb-16">
         <h2 class={sectionTitle}>
+          <span aria-hidden="true">📌</span> 注目記事
+        </h2>
+        <p class="mb-6 text-lg text-gray-700 dark:text-gray-300">
+          自宅ラボや実務で実際に検証した記事から、特に読んでほしい5本を選びました。
+        </p>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {featuredPosts.map((post) => <PostCard post={post} tagCounts={tagCounts} key={post.slug} />)}
+        </div>
+        <div class="mt-6">
+          <a href="/blog" class="font-medium text-brand-600 no-underline transition-colors hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200">
+            すべての記事を見る →
+          </a>
+        </div>
+      </section>
+
+      <section class="mb-16">
+        <h2 class={sectionTitle}>
           <span aria-hidden="true">💬</span> About
         </h2>
         <p class="mb-4 text-lg leading-relaxed text-gray-700 dark:text-gray-300">
@@ -53,8 +84,13 @@ export default createRoute(async (c) => {
           システムの信頼性、スケーラビリティ、パフォーマンス向上などの業務に貢献しています。
         </p>
         <p class="mb-4 text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-          このサイトは個人のブログで、SREやインフラエンジニア向けの技術記事から、趣味や日々の気付きといった幅広い内容を投稿しています。
-          主に個人の備忘録としての利用しています。
+          SRE／インフラエンジニアが、自宅ラボと実務で検証したインフラ・クラウド・開発環境の知見を、
+          同じ課題にぶつかった人の役に立つ形でまとめる技術ブログです。
+        </p>
+        <p class="mb-4">
+          <a href="/about" class="text-lg font-medium text-brand-600 no-underline transition-colors hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200">
+            プロフィールと執筆ポリシーを見る →
+          </a>
         </p>
         <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-gray-100">RSS</h3>
         <p class="text-lg text-gray-700 dark:text-gray-300">
@@ -104,7 +140,7 @@ export default createRoute(async (c) => {
           <span aria-hidden="true">🧚</span> Activity
         </h2>
 
-        <h3 class="mb-4 text-lg font-bold text-gray-900 dark:text-gray-100">Blog</h3>
+        <h3 class="mb-4 text-lg font-bold text-gray-900 dark:text-gray-100">最近の投稿</h3>
         {isFallback && (
           <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
             <p class="text-sm text-amber-800 dark:text-amber-200">
@@ -132,7 +168,14 @@ export default createRoute(async (c) => {
 
         <h3 class="mb-3 text-lg font-bold text-gray-900 dark:text-gray-100">GitHub</h3>
         <a href="https://github.com/ymmmtym" target="_blank" rel="noopener noreferrer">
-          <img src="https://raw.githubusercontent.com/ymmmtym/ymmmtym/main/dist/github-snake.svg" alt="GitHub Snake" class="h-auto w-full" />
+          <img
+            src="/images/github-snake.svg"
+            alt="GitHub のコントリビューションを蛇が巡るアニメーション"
+            width="880"
+            height="192"
+            loading="lazy"
+            class="h-auto w-full"
+          />
         </a>
       </section>
 

@@ -2,6 +2,7 @@ import { createRoute } from 'honox/factory'
 import { TableOfContents } from '../../components/TableOfContents'
 import { LinkCard } from '../../components/LinkCard'
 import { getBlogPosts } from '../../utils/blog'
+import { countTags } from '../../utils/blogMeta'
 import { formatDate, getUpdateStatus } from '../../lib/dateUtils'
 
 export default createRoute(async (c) => {
@@ -20,6 +21,7 @@ export default createRoute(async (c) => {
     })
     .sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
   
+  const tagCounts = countTags(allPosts)
   const currentIndex = allPosts.findIndex(post => post.slug === slug)
   const nextPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null
   const prevPost = currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null
@@ -211,8 +213,10 @@ export default createRoute(async (c) => {
           </div>
           {frontmatter.tags && (
             <div class="mt-4 flex flex-wrap gap-2">
-              {frontmatter.tags.map((tag: string) => (
-                <a href={`/blog/tag/${tag}`} class="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 no-underline transition-colors hover:bg-brand-100 hover:text-brand-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-brand-500/15 dark:hover:text-brand-300">{tag}</a>
+              {frontmatter.tags.map((tag: string) => (tagCounts[tag] ?? 0) >= 2 ? (
+                <a href={`/blog/tag/${encodeURIComponent(tag)}`} class="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 no-underline transition-colors hover:bg-brand-100 hover:text-brand-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-brand-500/15 dark:hover:text-brand-300">{tag}</a>
+              ) : (
+                <span class="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">{tag}</span>
               ))}
             </div>
           )}
