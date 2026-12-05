@@ -12,6 +12,7 @@ test('article edits refresh search bodies in the same dev server', async () => {
     writeFileSync(join(root, `${extension}.${extension}`), article('original'))
   }
   writeFileSync(join(root, 'ignored.txt'), 'Ignored')
+  writeFileSync(join(root, 'draft.md'), '---\ntitle: Draft\ndraft: true\n---\nDraft body\n')
   const server = await createServer({
     configFile: false,
     root,

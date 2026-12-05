@@ -2,6 +2,7 @@
 title: "Bandcamp で購入した曲を一括でダウンロードする方法 🎵"
 description: "Bandcamp でアルバムをまとめて購入した時、一括 DL ができなくて困っています。Chrome のデベロッパーツールから html を読み取り、ダウンロード URL の一覧を取得して、一括で DL してみます。（力技）"
 pubDate: "2022-10-06"
+draft: true
 heroImage: "https://res.cloudinary.com/yumenomatayume/image/upload/f_auto,q_auto/v1/yumenomatayume.net/bandcamp-purchased?_a=BAMAMiFE0"
 tags: ["bandcamp", "html", "chrome", "music"]
 ---

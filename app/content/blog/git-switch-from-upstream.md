@@ -79,4 +79,3 @@ git switch upstream/main -c feature/test
 以上でブランチ作成ができました。
 これ以降は通常作業を行い、 `git push origin feature/test` すると自身の GitHub リポジトリにもブランチが作成されます。
 
-```

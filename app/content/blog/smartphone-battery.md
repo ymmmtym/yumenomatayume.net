@@ -2,6 +2,7 @@
 title: "スマホのバッテリーを長持ちさせるコツ 🔋"
 description: "3年使ったスマホのバッテリーがダメになった経験から学んだ、バッテリーを長持ちさせる実践的な方法をまとめました！"
 pubDate: "2022-11-27"
+draft: true
 tags: ["life", "smartphone", "tips", "battery"]
 ---
 

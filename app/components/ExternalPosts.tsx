@@ -1,20 +1,13 @@
 import { parseRSS } from './RSSParser'
-import { parseSitemap, toSitemapPosts } from './SitemapParser'
 import { getBlogPosts } from '../utils/blog'
+import { mergeAndSortPosts, LOCAL_SOURCE, type ExternalPost } from '../utils/externalPosts'
 
-export interface ExternalPost {
-  title: string
-  link: string
-  pubDate: string
-  source: string
-  icon: string
-}
+export type { ExternalPost }
 
 export interface RSSFeed {
   name: string
   url: string
   icon: string
-  type?: 'rss' | 'sitemap'
 }
 
 interface ExternalPostsResult {
@@ -28,9 +21,7 @@ interface CachedExternalPosts {
 }
 
 const RSS_FEEDS: RSSFeed[] = [
-  { name: '個人ブログ', url: 'https://yumenomatayume.net/feed', icon: '📋' },
-  // Quartz の RSS はトップ/タグページのみで日付もビルド時刻のため、sitemap からノートを取得する
-  { name: 'Websidian', url: 'https://websidian.yumenomatayume.net', icon: '🗂', type: 'sitemap' },
+  { name: LOCAL_SOURCE, url: 'https://yumenomatayume.net/feed', icon: '📋' },
   { name: 'Zenn', url: 'https://zenn.dev/ymmmtym/feed', icon: '📝' },
   { name: 'Qiita', url: 'https://qiita.com/yumenomatayume/feed', icon: '📚' },
   { name: 'はてな', url: 'https://ymmmtym.hateblo.jp/feed', icon: '📖' },
@@ -48,7 +39,7 @@ function getLocalBlogPosts(): ExternalPost[] {
       title: frontmatter.title ?? '',
       link: `https://yumenomatayume.net/blog/${slug}`,
       pubDate: typeof frontmatter.pubDate === 'string' ? frontmatter.pubDate : '',
-      source: '個人ブログ',
+      source: LOCAL_SOURCE,
       icon: '📋',
     }
   }).filter(p => p.title && p.link && p.pubDate && Number.isFinite(Date.parse(p.pubDate)))
@@ -61,12 +52,6 @@ const FALLBACK_POSTS: ExternalPost[] = RSS_FEEDS.map(feed => ({
   source: feed.name,
   icon: feed.icon,
 }))
-
-function mergeAndSortPosts(localPosts: ExternalPost[], externalPosts: ExternalPost[], maxPosts: number): ExternalPost[] {
-  return [...localPosts, ...externalPosts]
-    .sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
-    .slice(0, maxPosts)
-}
 
 async function readCache(): Promise<CachedExternalPosts | null> {
   const cache = (globalThis as any).caches?.default
@@ -101,51 +86,7 @@ async function writeCache(posts: ExternalPost[]): Promise<void> {
 
 const USER_AGENT = 'Mozilla/5.0 (compatible; yumenomatayume.net RSS Reader)'
 
-async function fetchSitemapPosts(feed: RSSFeed): Promise<ExternalPost[]> {
-  const base = feed.url.replace(/\/+$/, '')
-  const request = (path: string, accept: string) => fetch(`${base}${path}`, {
-    headers: { 'User-Agent': USER_AGENT, 'Accept': accept },
-    signal: AbortSignal.timeout(8000),
-  })
-
-  try {
-    const [sitemapResult, indexResult] = await Promise.allSettled([
-      request('/sitemap.xml', 'application/xml, text/xml, */*'),
-      request('/static/contentIndex.json', 'application/json, */*'),
-    ])
-
-    if (sitemapResult.status !== 'fulfilled' || !sitemapResult.value.ok) {
-      const reason = sitemapResult.status === 'fulfilled' ? sitemapResult.value.status : sitemapResult.reason
-      console.error(`HTTP error for ${feed.name} sitemap: ${reason}`)
-      return []
-    }
-
-    const entries = parseSitemap(await sitemapResult.value.text())
-
-    // contentIndex はタイトル補完用。取得できなくても slug で表示できる
-    let contentIndex: Record<string, { title?: string }> = {}
-    if (indexResult.status === 'fulfilled' && indexResult.value.ok) {
-      try {
-        contentIndex = await indexResult.value.json()
-      } catch {
-        console.warn(`Failed to parse content index for ${feed.name}`)
-      }
-    }
-
-    return toSitemapPosts(entries, contentIndex).map(post => ({
-      ...post,
-      source: feed.name,
-      icon: feed.icon,
-    }))
-  } catch (error) {
-    console.error(`Failed to fetch ${feed.name} sitemap:`, error)
-    return []
-  }
-}
-
 async function fetchFeedPosts(feed: RSSFeed): Promise<ExternalPost[]> {
-  if (feed.type === 'sitemap') return fetchSitemapPosts(feed)
-
   try {
     const response = await fetch(feed.url, {
       headers: {
@@ -203,7 +144,7 @@ export async function fetchExternalPosts(maxPosts = 10): Promise<ExternalPostsRe
     }
   }
 
-  const externalFeeds = RSS_FEEDS.filter(feed => feed.name !== '個人ブログ')
+  const externalFeeds = RSS_FEEDS.filter(feed => feed.name !== LOCAL_SOURCE)
   const results = await Promise.allSettled(externalFeeds.map(feed => fetchFeedPosts(feed)))
   const externalPosts = results.flatMap(result => result.status === 'fulfilled' ? result.value : [])
 

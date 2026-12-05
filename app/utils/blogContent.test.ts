@@ -106,3 +106,75 @@ test('headings allows indented headings and strips closing hashes', () => {
 test('headings accepts ordinary non-empty h2 headings', () => {
   expect(headings('## まとめ')).toEqual([{ line: 1, level: 2, text: 'まとめ' }])
 })
+
+/** 開いたまま閉じられていないフェンスの開始行を返す */
+function unclosedFences(body: string): number[] {
+  const unclosed: number[] = []
+  let open: { char: string; length: number; line: number } | null = null
+
+  const lines = body.split(/\r?\n/)
+  for (let index = 0; index < lines.length; index++) {
+    const match = /^\s*(`{3,}|~{3,})(.*)$/.exec(lines[index])
+    if (!match) continue
+    const marker = match[1]
+    if (!open) {
+      open = { char: marker[0], length: marker.length, line: index + 1 }
+    } else if (marker[0] === open.char && marker.length >= open.length && match[2].trim() === '') {
+      open = null
+    }
+  }
+
+  if (open) unclosed.push(open.line)
+  return unclosed
+}
+
+test('all articles have balanced code fences', () => {
+  const broken = FILES.flatMap((name) => {
+    const lines = unclosedFences(readArticle(name).body)
+    return lines.map((line) => `${name}:${line}`)
+  })
+  expect(broken).toEqual([])
+})
+
+test('updatedDate is valid and never earlier than pubDate', () => {
+  const invalid = FILES.flatMap((name) => {
+    const { frontmatter } = readArticle(name)
+    const pubDate = typeof frontmatter.pubDate === 'string' ? Date.parse(frontmatter.pubDate) : NaN
+    const updatedDate = frontmatter.updatedDate
+    if (updatedDate === undefined) return []
+    if (typeof updatedDate !== 'string') return [`${name}: updatedDate is not a string`]
+    const updated = Date.parse(updatedDate)
+    if (!Number.isFinite(updated) || !Number.isFinite(pubDate)) return [`${name}: invalid date`]
+    return updated >= pubDate ? [] : [`${name}: updatedDate ${updatedDate} < pubDate ${String(frontmatter.pubDate)}`]
+  })
+
+  expect(invalid).toEqual([])
+})
+
+test('draft is a boolean when present', () => {
+  const invalid = FILES.flatMap((name) => {
+    const draft = readArticle(name).frontmatter.draft
+    return draft === undefined || typeof draft === 'boolean' ? [] : [`${name}: draft is not a boolean`]
+  })
+
+  expect(invalid).toEqual([])
+})
+
+test('tags do not differ only by case', () => {
+  const variants = new Map<string, Set<string>>()
+  for (const name of FILES) {
+    const tags = readArticle(name).frontmatter.tags
+    if (!Array.isArray(tags)) continue
+    for (const tag of tags) {
+      if (typeof tag !== 'string') continue
+      const key = tag.trim().toLowerCase()
+      if (!variants.has(key)) variants.set(key, new Set())
+      variants.get(key)!.add(tag)
+    }
+  }
+
+  const inconsistent = [...variants.entries()]
+    .filter(([, values]) => values.size > 1)
+    .map(([key, values]) => `${key}: ${[...values].join(', ')}`)
+  expect(inconsistent).toEqual([])
+})

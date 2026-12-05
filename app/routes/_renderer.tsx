@@ -10,23 +10,24 @@ interface ArticleMeta {
   tags?: string[]
 }
 
-export default jsxRenderer(({ children, title, description, heroImage, noindex, article }: {
+export default jsxRenderer(({ children, title, description, heroImage, noindex, article, structuredData: customStructuredData }: {
   children?: unknown
   title?: string
   description?: string
   heroImage?: string
   noindex?: boolean
   article?: ArticleMeta
+  structuredData?: Record<string, unknown>
 }) => {
   const c = useRequestContext()
   const pageTitle = title ? `${title} | yumenomatayume` : 'yumenomatayume'
-  const pageDescription = description || 'SRE / Infrastructure Engineer'
+  const pageDescription = description || 'SRE／インフラエンジニアが、自宅ラボと実務で検証したインフラ・クラウド・開発環境の知見を、手順と結果つきで公開する技術ブログです。'
   const baseUrl = 'https://yumenomatayume.net'
   const currentUrl = `${baseUrl}${c.req.path}`
   const ogImage = heroImage || `${baseUrl}/og-image.png`
   const publishedTime = toIsoDate(article?.pubDate)
   const modifiedTime = toIsoDate(article?.updatedDate)
-  const structuredData = article
+  const pageStructuredData = article
     ? buildBlogPosting({
         url: currentUrl,
         title: title ?? pageTitle,
@@ -36,9 +37,9 @@ export default jsxRenderer(({ children, title, description, heroImage, noindex, 
         updatedDate: article.updatedDate,
         tags: article.tags,
       })
-    : c.req.path === '/'
+    : customStructuredData ?? (c.req.path === '/'
       ? buildWebSite({ url: baseUrl, description: pageDescription })
-      : null
+      : null)
   // noindex のページ（404・フォーム・法務）と薄い一覧ページでは自動広告を読み込みません。
   const showAds = !noindex && !isAdExcludedPath(c.req.path)
   
@@ -61,10 +62,10 @@ export default jsxRenderer(({ children, title, description, heroImage, noindex, 
         {publishedTime && <meta property="article:published_time" content={publishedTime} />}
         {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
         {article?.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
-        {structuredData && (
+        {pageStructuredData && (
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(pageStructuredData).replace(/</g, '\\u003c') }}
           />
         )}
         <meta name="twitter:card" content="summary_large_image" />
@@ -249,6 +250,8 @@ export default jsxRenderer(({ children, title, description, heroImage, noindex, 
         <footer class="border-t border-gray-200 py-8 px-4 text-center text-sm text-gray-500 dark:border-gray-800 dark:text-gray-400">
           <p>&copy; {new Date().getFullYear()} yumenomatayume</p>
           <p class="mt-2">
+            <a href="/about" class="transition-colors hover:text-brand-600 dark:hover:text-brand-400">About</a>
+            <span class="mx-2 text-gray-300 dark:text-gray-700">·</span>
             <a href="/privacy" class="transition-colors hover:text-brand-600 dark:hover:text-brand-400">プライバシーポリシー</a>
             <span class="mx-2 text-gray-300 dark:text-gray-700">·</span>
             <a href="/feed" class="transition-colors hover:text-brand-600 dark:hover:text-brand-400">RSS</a>

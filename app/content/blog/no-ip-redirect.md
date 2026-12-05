@@ -2,7 +2,7 @@
 title: "お名前.com のドメインを自宅 IP アドレスのドメインとして使用する方法 🏠"
 description: "DDNS サービス No-IP を使って動的 IP に固定ドメインを設定する方法"
 pubDate: "2021-08-15"
-tags: ["DNS","no-ip","お名前.com"]
+tags: ["dns","no-ip","お名前.com"]
 heroImage: "https://res.cloudinary.com/yumenomatayume/image/upload/f_auto,q_auto/v1/yumenomatayume.net/no-ip-redirect-settings?_a=BAMAMiFE0"
 ---
 

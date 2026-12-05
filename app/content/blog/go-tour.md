@@ -2,6 +2,7 @@
 title: "Go Tour で Go 言語の基礎文法を学ぶ 🚀"
 description: "Go Tour で Go 言語を勉強した記録です。実際にコードを実行しながらハンズオン形式で学んだ内容をまとめました。"
 pubDate: "2022-09-09"
+updatedDate: "2026-12-05"
 tags: ["go"]
 ---
 
@@ -14,6 +15,18 @@ Go Tourは、Go言語の基礎文法を学ぶためのサイトです 📚
 
 > 自身の理解度を深めるために、本家のソースコードと異なる部分があります。
 
+## 対象読者
+
+- Go 言語を初めて学ぶ人
+- ハンズオン形式で基礎文法を確認したい人
+- Go Tour を一通り終えたあとに要点を見返したい人
+
+## この記事で分かること
+
+- Go Tour で学べる内容の全体像
+- パッケージ・型・メソッド・インターフェース・goroutine の要点
+- 学習中につまずいたポイントと自分の解釈
+
 ## 学習内容
 
 Go Tourでは以下の内容を学びました：
@@ -24,13 +37,13 @@ Go Tourでは以下の内容を学びました：
 - メソッドとインターフェース、オブジェクトとその動作を定義する構造体
 - goroutineとchannelの概要とそれらを使ってさまざまな並行処理を実装する方法
 
-## 実行環境
+## 検証環境
 
-Go Tourで実行されるコードは、実際にはGo Playgroundで実行されています 🎮
+- 教材: A Tour of Go（日本語版）
+- 実行環境: Go Playground（Go Tour 内の実行結果を利用）
+- 学習・執筆時点: 2022-09-09
 
-https://go.dev/play/
-
-Go Playgroundでは、最新の安定バージョンを使用することができます。
+Go Playground では、その時点の最新の安定バージョンを使用できます。
 
 ## Go プログラムの基本的なコンポーネント
 
@@ -1097,6 +1110,13 @@ func main() {
 	fmt.Println(x, y, x+y)
 }
 ```
+
+## 関連記事
+
+- [自宅KubernetesクラスターのSecret管理ガイド](/blog/kubernetes-secrets-practices-on-homelab)
+- [大量のデプロイで削除できない Cloudflare Pages プロジェクトを片付けました](/blog/delete-cloudflare-pages-project-with-many-deployments)
+- [Claude Code を無料 LLM で使うために CCR を試した話](/blog/claude-code-router-with-free-llms-personal)
+- [Mac に Elasticsearch と Kibana をインストールする](/blog/install-elasticsearch-kibana)
 
 ## その他
 

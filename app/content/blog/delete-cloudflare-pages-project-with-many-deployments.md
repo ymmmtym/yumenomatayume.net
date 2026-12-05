@@ -2,8 +2,28 @@
 title: "大量のデプロイで削除できない Cloudflare Pages プロジェクトを片付けました 🧹"
 description: "Cloudflare Pages のプロジェクトを削除しようとしたところ、約3万件のデプロイ履歴が壁になりました。API で履歴を削除し、最後に Wrangler でプロジェクトを削除するまでの記録です。"
 pubDate: "2026-11-21"
-tags: ["Cloudflare", "Cloudflare Pages", "JavaScript", "運用"]
+updatedDate: "2026-12-05"
+tags: ["cloudflare", "cloudflare pages", "javascript", "運用"]
 ---
+
+## 対象読者
+
+- Cloudflare Pages を長く使っていて、デプロイ履歴が溜まっている人
+- プロジェクト削除時にエラーが出て困っている人
+- API や Wrangler でデプロイ履歴を整理したい人
+
+## この記事で分かること
+
+- 約3万件のデプロイ履歴があるとプロジェクトを削除できない原因
+- Cloudflare API でデプロイ履歴を削除する手順と実行結果
+- 最後に Wrangler でプロジェクトを削除する流れ
+- 使わなくなったプロジェクトを放置しないための再発防止
+
+## 検証環境
+
+- Cloudflare Pages: `astro-notion-blog` プロジェクト
+- 実行ツール: `npx wrangler`、Cloudflare API
+- 検証・執筆時点: 2026-11-21
 
 ## 使わなくなったサイトを整理しました
 
@@ -143,6 +163,13 @@ Successfully deleted astro-notion-blog
 ```
 
 これで、削除できずに残っていたプロジェクトを片付けられました 🎉
+
+## 関連記事
+
+- [自宅KubernetesクラスターのSecret管理ガイド](/blog/kubernetes-secrets-practices-on-homelab)
+- [Claude Code を無料 LLM で使うために CCR を試した話](/blog/claude-code-router-with-free-llms-personal)
+- [Mac に Elasticsearch と Kibana をインストールする](/blog/install-elasticsearch-kibana)
+- [Go Tour で Go 言語の基礎文法を学ぶ](/blog/go-tour)
 
 ## まとめ
 

@@ -2,7 +2,8 @@
 title: "Claude Code を無料 LLM で使うために CCR を試した話 🚀"
 description: "Claude Code で Anthropic 以外のプロバイダーを使うために、環境変数変更と Claude Code Router（CCR）を試しました。個人開発の観点で、OpenRouter・Groq・Gemini の検証結果と CCR を採用した理由をまとめます。"
 pubDate: "2026-05-06"
-tags: ["Claude Code", "CCR", "OpenRouter", "LLM", "CLI"]
+updatedDate: "2026-12-05"
+tags: ["claude code", "ccr", "openrouter", "llm", "cli"]
 ---
 
 Claude Code を使っていると、「Anthropic 以外のモデルも使えたら便利そう」と思うことがあります。特に、無料で試せるモデルを組み合わせられると、個人開発ではかなり助かります ✨
@@ -13,6 +14,25 @@ Claude Code を使っていると、「Anthropic 以外のモデルも使えた�
 
 > **注意**  
 > 記事内では OpenRouter 経由で `stepfun/step-3.5-flash:free` を使った検証結果に触れていますが、現在はこのモデルを無料で使える期間が終了しています。この記事は「検証時点ではこうだった」という記録として読んでください。
+
+## 対象読者
+
+- Claude Code を個人開発で使っている人
+- 無料・低コストの LLM を組み合わせて試したい人
+- プロバイダーの切り替えを手作業ではなく仕組み化したい人
+
+## この記事で分かること
+
+- 環境変数で Anthropic 以外のプロバイダーに切り替える方法と限界
+- Claude Code Router（CCR）の設定例
+- OpenRouter・Groq・Gemini を試した結果と当時の無料枠の注意点
+- CCR を採用した理由と、現在のおすすめ構成
+
+## 検証環境
+
+- Claude Code + Claude Code Router（CCR）
+- 検証したプロバイダー: OpenRouter / Groq / Gemini
+- 検証・執筆時点: 2026-05-06（無料枠やモデル名は変動します）
 
 ## 先に結論
 
@@ -230,6 +250,13 @@ CCR は、公式ドキュメントや GitHub リポジトリに記載されて�
 ### 3. Groq は今は優先度を下げる
 
 少なくとも今回の検証では、Groq は unsupported エラーが多く、Claude Code と組み合わせるには相性がよくありませんでした。
+
+## 関連記事
+
+- [自宅KubernetesクラスターのSecret管理ガイド](/blog/kubernetes-secrets-practices-on-homelab)
+- [大量のデプロイで削除できない Cloudflare Pages プロジェクトを片付けました](/blog/delete-cloudflare-pages-project-with-many-deployments)
+- [Mac に Elasticsearch と Kibana をインストールする](/blog/install-elasticsearch-kibana)
+- [Go Tour で Go 言語の基礎文法を学ぶ](/blog/go-tour)
 
 ## まとめ
 

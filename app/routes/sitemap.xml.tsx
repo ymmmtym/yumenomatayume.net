@@ -32,6 +32,11 @@ export default createRoute(async (c) => {
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>${baseUrl}/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>${baseUrl}/privacy</loc>
     <lastmod>${PRIVACY_LAST_UPDATED}</lastmod>
     <changefreq>yearly</changefreq>

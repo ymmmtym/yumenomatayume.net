@@ -2,6 +2,7 @@
 title: "AWS CLI で「Could not find executable named \"groff\"」というエラーが出た時の対処法 🛠️"
 description: "AWS CLI で `help` コマンドを実行した際に「Could not find executable named \"groff\"」というエラーが表示される問題と、その効果的な解決策について解説します。"
 pubDate: "2023-04-21"
+updatedDate: "2026-12-05"
 tags: ["aws", "cli", "groff"]
 ---
 
@@ -25,6 +26,21 @@ Could not find executable named "groff"
 ❯ aws --version
 aws-cli/2.4.10 Python/3.8.8 Darwin/22.4.0 exe/x86_64 prompt/off
 ```
+
+## 発生環境
+
+- OS: macOS 13（`Darwin/22.4.0`、x86_64）
+- AWS CLI: 2.4.10（`asdf` で管理）
+- 確認日: 2023-04-21
+
+## 原因
+
+`aws <service> help` は、AWS CLI に同梱されたマニュアルを `groff` で整形して表示します。
+そのため `groff` が PATH にない環境では、ヘルプの表示に失敗します。
+
+macOS には `groff` が標準で入っていない場合があり、`asdf` などで AWS CLI を入れた環境では
+依存関係が自動で解決されないことがあります。私の環境では、AWS CLI 自体が古かったことも重なり、
+アップグレードで解消しました。
 
 ## 解決方法：AWS CLI をアップグレードしよう！ ⬆️
 
@@ -63,6 +79,22 @@ DESCRIPTION
 ```
 
 やった！ちゃんとヘルプが表示されるようになりました 🎉
+
+## 他の対処法
+
+AWS CLI をすぐにアップグレードできない場合は、`groff` を別途インストールする方法もあります。
+
+```bash
+brew install groff
+```
+
+また、ヘルプをページャーなしで確認したいときは、環境変数でページャーを無効にできます。
+
+```bash
+AWS_PAGER="" aws eks help
+```
+
+ただし根本的には古い AWS CLI の依存関係が原因なので、バージョンアップを優先するのがおすすめです。
 
 ## まとめ
 

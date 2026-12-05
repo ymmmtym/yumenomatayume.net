@@ -65,3 +65,24 @@ export function buildWebSite(input: WebSiteInput): Record<string, unknown> {
     },
   }
 }
+
+export interface ProfilePageInput {
+  url: string
+  name: string
+  description?: string
+}
+
+export function buildProfilePage(input: ProfilePageInput): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: input.url,
+    mainEntity: {
+      '@type': 'Person',
+      name: input.name,
+      url: input.url,
+      jobTitle: 'SRE / Infrastructure Engineer',
+      ...(input.description ? { description: input.description } : {}),
+    },
+  }
+}

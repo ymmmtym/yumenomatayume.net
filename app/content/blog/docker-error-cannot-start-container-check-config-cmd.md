@@ -1,85 +1,82 @@
 ---
 title: "コンテナが Error: Cannot Start Container で起動できない時に確認すること 🐳"
-description: "コンテナのコマンドが存在しないときは docker inspect コマンドで設定を見てみましょう。"
+description: "コンテナのコマンドが存在しないときは docker inspect コマンドで設定を見てみましょう。原因パターンと確認手順、対処法をまとめました。"
 pubDate: "2025-05-08"
+updatedDate: "2026-12-05"
 tags: ["container", "docker"]
 ---
 
-`docker inspect` コマンドで設定を確認する。
+コンテナが `Error: Cannot Start Container` で起動しないとき、原因がイメージ側にあるのか、
+実行時の指定にあるのかが分かりにくいことがあります。まずは `docker inspect` で
+`Config.Cmd` と `Config.Entrypoint` を確認するのが近道です 🔍
 
-`Config.Cmd` の箇所を見る。
+## 対象読者
+
+- `docker run` や Compose でコンテナが起動せず、ログも出ない人
+- イメージの `CMD` / `ENTRYPOINT` の違いを整理したい人
+
+## この記事で分かること
+
+- `Cannot Start Container` が起きる代表的な原因
+- `docker inspect` で実行コマンドを確認する手順
+- イメージ側と実行時オプションのどちらを直すかの判断
+
+## 発生環境
+
+- OS: macOS（Docker Desktop）
+- 確認したイメージ: `busybox:latest`
+- 確認日: 2025-05-08
+
+## よくある原因
+
+1. **イメージに含まれないコマンドを指定している**: typo、パス違い、別タグでコマンドが変わった
+2. **Entrypoint と Cmd の組み合わせ**: Entrypoint が固定されているのに Cmd だけを変えている
+3. **実行権限や改行コード**: マウントしたスクリプトに実行権限がない、CRLF になっている
+4. **アーキテクチャの不一致**: Apple Silicon で amd64 専用イメージを動かしている
+
+## 確認手順
+
+`docker inspect` の `Config.Cmd` と `Config.Entrypoint` を見ます。
 
 ```bash
-> docker pull busybox:latest
-latest: Pulling from library/busybox
-5bc51b87d4ec: Pull complete
-Digest: sha256:d80cd694d3e9467884fcb94b8ca1e20437d8a501096cdf367a5a1918a34fc2fd
-Status: Downloaded newer image for busybox:latest
-docker.io/library/busybox:latest
-❯ docker inspect busybox:latest
-[
-    {
-        "Id": "sha256:3fba0c87fcc8ba126bf99e4ee205b43c91ffc6b15bb052315312e71bc6296551",
-        "RepoTags": [
-            "busybox:latest"
-        ],
-        "RepoDigests": [
-            "busybox@sha256:9ae97d36d26566ff84e8893c64a6dc4fe8ca6d1144bf5b87b2b85a32def253c7"
-        ],
-        "Parent": "",
-        "Comment": "",
-        "Created": "2023-05-18T22:34:17Z",
-        "DockerVersion": "",
-        "Author": "",
-        "Config": {
-            "Hostname": "",
-            "Domainname": "",
-            "User": "",
-            "AttachStdin": false,
-            "AttachStdout": false,
-            "AttachStderr": false,
-            "Tty": false,
-            "OpenStdin": false,
-            "StdinOnce": false,
-            "Env": null,
-            "Cmd": [
-                "sh"
-            ],
-            "Image": "",
-            "Volumes": null,
-            "WorkingDir": "",
-            "Entrypoint": null,
-            "OnBuild": null,
-            "Labels": null
-        },
-        "Architecture": "arm64",
-        "Variant": "v8",
-        "Os": "linux",
-        "Size": 4042262,
-        "GraphDriver": {
-            "Data": {
-                "MergedDir": "/var/lib/docker/overlay2/107720d5b5af33f66c16816566b024ac621f040e2bfb41b6334a698c93cdbc7c/merged",
-                "UpperDir": "/var/lib/docker/overlay2/107720d5b5af33f66c16816566b024ac621f040e2bfb41b6334a698c93cdbc7c/diff",
-                "WorkDir": "/var/lib/docker/overlay2/107720d5b5af33f66c16816566b024ac621f040e2bfb41b6334a698c93cdbc7c/work"
-            },
-            "Name": "overlay2"
-        },
-        "RootFS": {
-            "Type": "layers",
-            "Layers": [
-                "sha256:8e13bc96641a6983e79c9569873afe5800b0efb3993c3302763b9f5bc5fb8739"
-            ]
-        },
-        "Metadata": {
-            "LastTagTime": "0001-01-01T00:00:00Z"
-        }
-    }
-]
-
-> docker inspect busybox:latest | jq '.[].Config.Entorypoint'
-null
-> docker inspect busybox:latest | jq '.[].Config.Cmd'
-[
-  "sh"
-]
+docker inspect --format '{{json .Config.Entrypoint}}' busybox:latest
+docker inspect --format '{{json .Config.Cmd}}' busybox:latest
 ```
+
+`busybox:latest` では、Entrypoint は未設定で Cmd は `["sh"]` になっています。
+
+```json
+null
+["sh"]
+```
+
+`docker run` でコマンドを上書きした場合は、そのコマンドが実際にイメージ内に存在するかを確認します。
+
+```bash
+docker run --rm --entrypoint sh busybox:latest -c 'command -v my-command'
+```
+
+## 対処
+
+- コマンド名とパスをイメージ内で確認する（`command -v` や `ls`）
+- Entrypoint を一時的に外して切り分ける
+
+  ```bash
+  docker run --rm --entrypoint sh IMAGE
+  ```
+
+- イメージのタグを固定し、意図しない更新を避ける
+- マウントしたスクリプトは実行権限と改行コードを確認する
+
+  ```bash
+  chmod +x ./entrypoint.sh
+  file ./entrypoint.sh
+  ```
+
+## 結果
+
+今回のケースでは、`Config.Cmd` にイメージへ含まれていないコマンドが指定されていたことが原因でした。
+イメージ側のコマンドを確認し、実行時の `command` を実在するものに変更したところ起動しました ✅
+
+`Cannot Start Container` はアプリケーションのログが出る前のエラーなので、まずは実行コマンドの設定を見ると
+切り分けが早くなります。

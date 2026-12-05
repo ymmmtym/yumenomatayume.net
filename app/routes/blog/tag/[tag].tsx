@@ -1,10 +1,13 @@
 import { createRoute } from 'honox/factory'
 import { getBlogPosts } from '../../../utils/blog'
+import { normalizeTag } from '../../../utils/blogMeta'
 import { formatDate, getUpdateStatus } from '../../../lib/dateUtils'
 
 export default createRoute(async (c) => {
-  const tag = c.req.param('tag')
-  if (!tag) return c.notFound()
+  const rawTag = c.req.param('tag')
+  if (!rawTag) return c.notFound()
+  const tag = normalizeTag(rawTag)
+  if (tag !== rawTag) return c.redirect(`/blog/tag/${encodeURIComponent(tag)}`, 301)
   
   const posts = getBlogPosts()
     .map(({ slug, module }) => {
@@ -69,6 +72,10 @@ export default createRoute(async (c) => {
         ))}
       </div>
     </main>,
-    { title: `Tag: ${tag}`, description: `${tag}タグの記事一覧` }
+    {
+      title: `Tag: ${tag}`,
+      description: `${tag}タグの記事一覧`,
+      noindex: posts.length < 2,
+    }
   )
 })
