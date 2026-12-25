@@ -50,6 +50,23 @@ CLOUDINARY_FOLDER=yumenomatayume.net  # optional
 CLOUDINARY_URL=cloudinary://api_key:api_secret@cloud_name
 ```
 
+### お問い合わせフォーム（HyperForm）
+
+お問い合わせは [HyperForm](https://hyperform.jp/) のヘッドレスフォームで受け付けられます。
+管理画面でフォームを作成し、発行されたカスタムURLを `HYPERFORM_FORM_ACTION_URL` に設定してください。
+
+```bash
+HYPERFORM_FORM_ACTION_URL=https://hyperform.jp/api/XXXXXXXX
+```
+
+- 未設定の場合は従来どおり `POST /contact` で受け取り、Cloudflare Email Routing（`SEND_EMAIL`）でメール送信します。
+- `hyperform.jp` 以外のURLは無視されます（`app/utils/hyperform.ts`）。
+- 送信完了ページは `/contact/thanks` です。HyperForm の「基本設定」で次のように設定します。
+  - リダイレクトURL: `https://yumenomatayume.net/contact/thanks`
+  - 送信が不正と判断された場合のリダイレクト先URL: `https://yumenomatayume.net/contact`
+  - 必須項目: `name` `email` `subject` `message`
+- セキュリティ画面で「送信元ドメインを制限する」を有効にし、`https://yumenomatayume.net` を許可してください。
+
 ## Development
 
 ```bash

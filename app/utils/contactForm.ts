@@ -79,8 +79,9 @@ export function validateContactForm(
 }
 
 // Bots tend to fill every field, including ones hidden from users.
+// HyperForm のハニーポットは name 属性に __hpc__ を含む入力欄を対象にするため、同じ名前に揃えています。
 export function isHoneypotTripped(raw: Record<string, unknown>): boolean {
-  return readField(raw, 'website') !== ''
+  return readField(raw, 'website__hpc__') !== ''
 }
 
 const escapeHtml = (value: string): string =>

@@ -29,6 +29,8 @@ test('CSP report-only policy keeps the third-party origins in use', () => {
   }
   expect(CSP_REPORT_ONLY).toContain("frame-ancestors 'none'")
   expect(CSP_REPORT_ONLY).toContain("object-src 'none'")
+  // お問い合わせフォームの送信先（HyperForm）を form-action で許可している
+  expect(CSP_REPORT_ONLY).toContain("form-action 'self' https://hyperform.jp")
 })
 
 test('applySecurityHeaders sets every header including the report-only policy', () => {

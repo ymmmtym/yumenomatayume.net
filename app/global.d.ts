@@ -6,6 +6,8 @@ declare module 'hono' {
     Bindings: {
       SEND_EMAIL: SendEmail
       CONTACT_RATE_LIMITER?: RateLimit
+      /** HyperForm のフォーム送信先カスタムURL（例: https://hyperform.jp/api/XXXXXXXX）。未設定なら自前送信。 */
+      HYPERFORM_FORM_ACTION_URL?: string
     }
   }
 

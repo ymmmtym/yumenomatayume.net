@@ -29,8 +29,10 @@
       "destination_address": "yumenomatayume@yumenomatayume.net"
     }
   ]
+  // お問い合わせを HyperForm に切り替える場合は、管理画面で発行されるカスタムURLを設定します。
+  // 未設定なら従来どおり send_email（Cloudflare Email Routing）でメール送信します。
   // "vars": {
-  //   "MY_VAR": "my-variable"
+  //   "HYPERFORM_FORM_ACTION_URL": "https://hyperform.jp/api/XXXXXXXX"
   // },
   // "kv_namespaces": [
   //   {
