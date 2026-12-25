@@ -106,12 +106,12 @@ describe('boundContactInput', () => {
 describe('isHoneypotTripped', () => {
   test('is false when the hidden field is empty or absent', () => {
     expect(isHoneypotTripped({})).toBe(false)
-    expect(isHoneypotTripped({ website: '' })).toBe(false)
-    expect(isHoneypotTripped({ website: '   ' })).toBe(false)
+    expect(isHoneypotTripped({ 'website__hpc__': '' })).toBe(false)
+    expect(isHoneypotTripped({ 'website__hpc__': '   ' })).toBe(false)
   })
 
   test('is true when the hidden field is filled', () => {
-    expect(isHoneypotTripped({ website: 'https://spam.example' })).toBe(true)
+    expect(isHoneypotTripped({ 'website__hpc__': 'https://spam.example' })).toBe(true)
   })
 })
 

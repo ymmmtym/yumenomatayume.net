@@ -10,6 +10,7 @@ const PATHS = [
   "/robots.txt",
   "/privacy",
   "/contact",
+  "/contact/thanks",
   "/form",
   "/ads.txt",
   "/offline",

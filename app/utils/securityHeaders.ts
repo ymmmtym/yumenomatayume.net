@@ -16,7 +16,7 @@ export const CSP_REPORT_ONLY = [
   "object-src 'none'",
   "worker-src 'self'",
   "frame-ancestors 'none'",
-  "form-action 'self'",
+  "form-action 'self' https://hyperform.jp",
   "script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",

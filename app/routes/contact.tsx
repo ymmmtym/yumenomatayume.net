@@ -1,4 +1,5 @@
 import { createRoute } from 'honox/factory'
+import ContactSent from '../components/ContactSent'
 import type { ContactFormErrors, ContactFormInput } from '../utils/contactForm'
 import {
   CONTACT_LIMITS,
@@ -7,6 +8,7 @@ import {
   isHoneypotTripped,
   validateContactForm
 } from '../utils/contactForm'
+import { hyperformFormAction, missingFieldNames } from '../utils/hyperform'
 import { isRateLimited, rateLimitKey } from '../utils/rateLimit'
 
 const CONTACT_TO = 'yumenomatayume@yumenomatayume.net'
@@ -49,31 +51,35 @@ const errorClass = 'mt-1 text-sm text-red-600 dark:text-red-400'
 
 const EMPTY: ContactFormInput = { name: '', email: '', subject: '', message: '' }
 
+// HyperForm の必須項目エラーは name 属性の値で通知されるため、表示用のラベルに変換します。
+const FIELD_LABELS: Record<string, string> = {
+  name: 'お名前',
+  email: 'メールアドレス',
+  subject: '件名',
+  message: 'お問い合わせ内容'
+}
+
 function ContactForm(props: {
   values?: ContactFormInput
   errors?: ContactFormErrors
   sent?: boolean
   alert?: string
+  /** HyperForm のカスタムURL。未設定なら自前の POST /contact で受けます。 */
+  action?: string | null
 }) {
   const values = props.values ?? EMPTY
   const errors = props.errors ?? {}
 
-  if (props.sent) {
-    return (
-      <div
-        role="status"
-        class="rounded-xl border border-green-200 bg-green-50 p-6 dark:border-green-900 dark:bg-green-950/40"
-      >
-        <h2 class="mb-2 text-lg font-bold text-green-800 dark:text-green-200">送信しました</h2>
-        <p class="text-green-800 dark:text-green-200">
-          お問い合わせありがとうございます。内容を確認のうえ、順次ご返信いたします。
-        </p>
-      </div>
-    )
-  }
+  if (props.sent) return <ContactSent />
 
   return (
-    <form method="post" action="/contact" class="space-y-6" novalidate>
+    // HyperForm に送る場合はブラウザ標準の検証を効かせ、自前送信時は自前のエラー表示に任せます。
+    <form
+      method="post"
+      action={props.action ?? '/contact'}
+      class="space-y-6"
+      novalidate={props.action ? undefined : true}
+    >
       {props.alert && (
         <div
           role="alert"
@@ -183,10 +189,10 @@ function ContactForm(props: {
         )}
       </div>
 
-      {/* スパム対策: 人間には見えない入力欄。入力されていればボットと判定します。 */}
+      {/* スパム対策: 人間には見えない入力欄。name に __hpc__ を含めると HyperForm 側でもハニーポットとして扱われます。 */}
       <div class="absolute left-[-9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
-        <label for="website">Website</label>
-        <input id="website" name="website" type="text" tabindex={-1} autocomplete="off" />
+        <label for="website__hpc__">Website</label>
+        <input id="website__hpc__" name="website__hpc__" type="text" tabindex={-1} autocomplete="off" />
       </div>
 
       <button
@@ -301,8 +307,16 @@ export const POST = createRoute(async (c) => {
   )
 })
 
-export default createRoute((c) =>
-  c.render(
+export default createRoute((c) => {
+  const action = hyperformFormAction(c.env.HYPERFORM_FORM_ACTION_URL)
+  const missing = missingFieldNames(new URL(c.req.url).searchParams)
+  // HyperForm の「送信が不正と判断された場合のリダイレクト先URL」で戻ってきたときの案内。
+  const alert =
+    missing.length > 0
+      ? `未入力の項目があります: ${missing.map((field) => FIELD_LABELS[field] ?? field).join('、')}`
+      : undefined
+
+  return c.render(
     <main id="main" class="mx-auto max-w-3xl px-4 py-10">
       <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-brand-600 dark:text-brand-300">
         Contact
@@ -313,7 +327,7 @@ export default createRoute((c) =>
       <p class="mb-8 leading-relaxed text-gray-700 dark:text-gray-300">
         記事の内容やご質問、ご依頼などがございましたら、以下のフォームよりお気軽にご連絡ください。
       </p>
-      <ContactForm />
+      <ContactForm action={action} alert={alert} />
       <p class="mt-8 text-sm text-gray-500 dark:text-gray-400">
         送信いただいた情報の取り扱いについては
         <a href="/privacy" class="text-brand-700 underline hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200">
@@ -324,4 +338,4 @@ export default createRoute((c) =>
     </main>,
     { title: 'お問い合わせ', description: 'yumenomatayume へのお問い合わせフォームです。', noindex: true }
   )
-)
+})
